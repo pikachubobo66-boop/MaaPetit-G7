@@ -59,6 +59,9 @@ pub(super) fn autostart_task_name(suffix: Option<&str>) -> Result<String, String
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 "MXU".to_string()
+            } else if trimmed == "MaaPetit" {
+                // 保留项目配置名，避免开机启动操作覆盖官方版的计划任务。
+                "MXU-MaaPetit-G7".to_string()
             } else {
                 format!("MXU-{trimmed}")
             }

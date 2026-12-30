@@ -253,11 +253,11 @@ fn autostart_task_name_formatting_and_validation() {
     assert_eq!(autostart_task_name(Some("   ")).as_deref(), Ok("MXU"));
     assert_eq!(
         autostart_task_name(Some("MaaPetit")).as_deref(),
-        Ok("MXU-MaaPetit")
+        Ok("MXU-MaaPetit-G7")
     );
     assert_eq!(
         autostart_task_name(Some(" MaaPetit ")).as_deref(),
-        Ok("MXU-MaaPetit")
+        Ok("MXU-MaaPetit-G7")
     );
     // 合法的带空格、连字符、下划线、版本号点号与中文项目名均应放行
     assert_eq!(
