@@ -174,7 +174,8 @@ fn merge_window_candidates(
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn is_ignored_macos_window_class(class_name: &str) -> bool {
     let lower = class_name.trim().to_ascii_lowercase();
-    lower.starts_with("com.apple.") || lower == "org.maapetit.desktop"
+    lower.starts_with("com.apple.")
+        || matches!(lower.as_str(), "org.maapetit.desktop" | "org.maapetit.g7.desktop")
 }
 
 fn discover_desktop_windows(
@@ -541,6 +542,7 @@ mod tests {
         assert!(is_ignored_macos_window_class("com.apple.finder"));
         assert!(is_ignored_macos_window_class("com.apple.Safari"));
         assert!(is_ignored_macos_window_class("org.maapetit.desktop"));
+        assert!(is_ignored_macos_window_class("org.maapetit.g7.desktop"));
         assert!(!is_ignored_macos_window_class(
             "com.lo7ted.macgacha.game.petit-planet-cn"
         ));
