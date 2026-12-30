@@ -1,4 +1,5 @@
 import { TitleBar } from './TitleBar';
+import { productName } from '../../src-tauri/tauri.conf.json';
 import { buildInitialPresetSelection, getStarterPresets } from '@/utils/starterPresets';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -420,7 +421,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="MaaPetit"
+                          alt={productName}
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -433,7 +434,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 MaaPetit')}
+                        {t('firstRun.welcomeTitle', { appName: productName, defaultValue: '欢迎使用 {{appName}}' })}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {
