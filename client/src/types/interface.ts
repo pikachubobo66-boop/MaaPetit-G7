@@ -10,6 +10,8 @@ export interface ProjectInterface {
   mirrorchyan_rid?: string;
   mirrorchyan_multiplatform?: boolean;
   github?: string;
+  /** When false, check upstream versions without replacing the desktop client. */
+  auto_update_ui?: boolean;
   version?: string;
   contact?: string;
   license?: string;
