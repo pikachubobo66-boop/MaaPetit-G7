@@ -532,7 +532,7 @@ export function useAppStartup(
       // 检查是否有待安装的更新（上次下载完成但未安装）
       // 调试版本跳过待安装更新检测
       let hasPendingUpdate = false;
-      if (!isDebugVersion(result.interface.version)) {
+      if (result.interface.auto_update_ui !== false && !isDebugVersion(result.interface.version)) {
         const { channel } = useAppStore.getState().mirrorChyanSettings;
         const pendingUpdate = await getPendingUpdateInfo(result.interface.version, channel);
         const current = useAppStore.getState();

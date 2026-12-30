@@ -5,6 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { loggers } from '@/utils/logger';
 import { getInterfaceLangKey } from '@/i18n';
 import { isTauri, setWindowTitle } from '@/utils/windowUtils';
+import { projectTitle } from '@/utils/projectTitle';
 import type { AppBindings } from './useAppBindings';
 
 const log = loggers.app;
@@ -18,21 +19,12 @@ export function useWindowChromeSync(bindings: AppBindings) {
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
 
-    // 优先使用 title 字段（支持国际化），否则使用 name + version
-    // 注意：协议规定 title 默认为 name + version，不是 label + version
-    let title: string;
-    if (projectInterface.title) {
-      title = resolveI18nText(projectInterface.title, translations);
-    } else {
-      const version = projectInterface.version;
-      title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
-    }
-
+    const { name, title } = projectTitle(projectInterface, translations);
     setWindowTitle(title);
 
     // 同时更新托盘 tooltip（只显示项目名称）
     if (isTauri()) {
-      invoke('update_tray_tooltip', { tooltip: projectInterface.name }).catch((err) => {
+      invoke('update_tray_tooltip', { tooltip: name }).catch((err) => {
         log.warn('设置托盘 tooltip 失败:', err);
       });
     }
