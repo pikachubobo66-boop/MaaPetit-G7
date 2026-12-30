@@ -7,10 +7,10 @@ use windows::{
 };
 use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
-const ID: &str = "org.maapetit.desktop";
-const APP: &str = r"Software\Classes\AppUserModelId\org.maapetit.desktop";
+const ID: &str = "org.maapetit.g7.desktop";
+const APP: &str = r"Software\Classes\AppUserModelId\org.maapetit.g7.desktop";
 // A portable copy must not carry consent to another Windows account or directory.
-const PREFERENCES: &str = r"Software\MaaPetit\DesktopNotifications";
+const PREFERENCES: &str = r"Software\MaaPetit-G7\DesktopNotifications";
 struct Windows(String);
 
 fn scope(root: &std::path::Path) -> String {
@@ -19,6 +19,13 @@ fn scope(root: &std::path::Path) -> String {
 }
 
 pub fn install() {
+    // 在创建窗口前指定与通知相同的应用 ID，避免任务栏与官方版合并。
+    // SAFETY: The null-terminated ID remains valid for the duration of the call.
+    if let Err(err) = unsafe {
+        windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(ID))
+    } {
+        log::warn!("Failed to set taskbar application ID: {err}");
+    }
     if let Ok(root) = maapetit_storage::get_app_data_dir() {
         let key = scope(&root);
         let enabled = RegKey::predef(HKEY_CURRENT_USER)
@@ -28,6 +35,13 @@ pub fn install() {
         desktop::install(Windows(key), enabled);
     }
 }
+#[test]
+fn taskbar_and_toast_ids_match_the_desktop_app() {
+    let config: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+    assert_eq!(config["identifier"], ID);
+    assert_eq!(APP, format!(r"Software\Classes\AppUserModelId\{ID}"));
+}
+
 #[test]
 fn preferences_follow_the_data_directory_without_exposing_the_path() {
     use std::path::Path;
@@ -84,7 +98,7 @@ impl Desktop for Windows {
             return Ok(());
         }
         root.create_subkey(APP)
-            .and_then(|(key, _)| key.set_value("DisplayName", &"MaaPetit"))
+            .and_then(|(key, _)| key.set_value("DisplayName", &"MaaPetit-G7"))
             .map_err(|_| "Registration failed")
     }
     fn save(&self, enabled: bool) -> Result<(), &'static str> {
