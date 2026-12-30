@@ -396,6 +396,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
   const macUpdating = installStatus === 'installing';
   const readyToInstall = downloadStatus === 'completed' && installStatus === 'idle';
   const currentPlatform = detectPlatform(backendOS || undefined);
+  const checkOnly = projectInterface?.auto_update_ui === false;
   const platformCanInstall = platformHasInstallableUpdate(backendOS || undefined);
 
   const statusMessage = t(updateStatusTranslationKey(installStatus, downloadStatus, updateInfo), {
@@ -432,7 +433,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
           )}
 
       {/* macOS 需用户主动安装完整应用包 */}
-      {isDesktop && !platformCanInstall && (
+      {isDesktop && !checkOnly && !platformCanInstall && (
         <div className="flex flex-wrap items-start gap-2 rounded-md border border-border bg-bg-secondary px-3 py-2 text-xs leading-5 text-text-secondary">
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-text-muted" aria-hidden="true" />
           <span className="flex-1 min-w-40">
@@ -462,8 +463,8 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
           <div className="mp-set-row-left">
             <div className="flex flex-wrap items-center gap-2">
               <div className="mp-set-row-label">
-                <span>{t('silentUpdate.autoUpdate')}</span>
-                <HelpTip alwaysVisible content={t('silentUpdate.autoUpdateHint')} />
+                <span>{t(checkOnly ? 'mirrorChyan.checkUpdate' : 'silentUpdate.autoUpdate')}</span>
+                {!checkOnly && <HelpTip alwaysVisible content={t('silentUpdate.autoUpdateHint')} />}
               </div>
               {readyToInstall && updateInfo?.versionName && (
                 <span className="mp-pill mp-pill-accent font-mono">
@@ -477,7 +478,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
               )}
             </div>
             <div className="text-xs text-text-secondary" role="status">
-              {statusMessage}
+              {checkOnly ? t('silentUpdate.checkOnly') : statusMessage}
             </div>
             {!updateCheckLoading &&
               updateInfo &&
