@@ -374,6 +374,7 @@ export async function applyUpdateAndRestart(
   if (
     applying
     || !isTauri()
+    || state.projectInterface?.auto_update_ui === false
     || state.downloadStatus !== 'completed'
     || !allowedInstallStates.includes(state.installStatus)
     || !state.updateInfo

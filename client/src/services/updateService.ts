@@ -43,7 +43,10 @@ let installPromise: Promise<InstallUpdateOutcome> | null = null;
  * 因此在非 Windows 平台上「检查更新」仅用于比对并提示上游新版本，不亮 8001 错误标，也不自动触发后台下载安装。
  */
 export function platformHasInstallableUpdate(os?: string): boolean {
-  const effectiveOS = os ?? (useAppStore.getState().backendOS || undefined);
+  const { projectInterface, backendOS } = useAppStore.getState();
+  // G7 仍检查上游版本，但不能用官方客户端覆盖本地应用标识。
+  if (projectInterface?.auto_update_ui === false) return false;
+  const effectiveOS = os ?? (backendOS || undefined);
   return detectPlatform(effectiveOS) === 'windows';
 }
 
