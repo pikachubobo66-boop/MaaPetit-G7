@@ -9,7 +9,7 @@
     "vi_vn": "resource/i18n/vi_vn.json"
   },
   "name": "MaaPetit",
-  "label": "MaaPetit",
+  "label": "MaaPetit-G7",
   "version": "0.3.0-beta.5",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
@@ -30,7 +30,7 @@
       "coastal_sample_endpoint": "https://diagnostics.maanikki.cn/maapetit-diagnostics/coastal-samples/upload"
     }
   },
-  "auto_update_ui": true,
+  "auto_update_ui": false,
   "auto_update_maafw": true,
   "icon": "resource/icon.png",
   "agent_OS": [
