@@ -5,6 +5,7 @@ import { DesktopAppShell } from '@/components/shell/DesktopAppShell';
 import { DesktopMainWorkspace } from '@/components/shell/DesktopMainWorkspace';
 import { resolveI18nText } from '@/services';
 import { getInterfaceLangKey } from '@/i18n';
+import { productName, projectTitle } from '@/utils/projectTitle';
 import { resolveThemeMode } from '@/themes';
 import { Toaster } from 'sonner';
 import { LoadingScreen } from '@/components/app';
@@ -120,20 +121,12 @@ function App() {
 
   // 计算显示标题（根据 ProjectInterface V2 协议）
   const getDisplayTitle = () => {
-    if (!projectInterface) return { title: 'MXU', subtitle: 'MaaFramework 下一代通用 GUI' };
+    if (!projectInterface) return { title: productName, subtitle: 'MaaFramework 下一代通用 GUI' };
 
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
 
-    // 优先使用 title 字段（支持国际化），否则使用 name + version
-    // 注意：协议规定 title 默认为 name + version，不是 label + version
-    let title: string;
-    if (projectInterface.title) {
-      title = resolveI18nText(projectInterface.title, translations);
-    } else {
-      const version = projectInterface.version;
-      title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
-    }
+    const { title } = projectTitle(projectInterface, translations);
 
     // 副标题：使用 description（支持国际化）或默认
     const subtitle = projectInterface.description
