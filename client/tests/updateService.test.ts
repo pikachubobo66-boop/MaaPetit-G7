@@ -37,7 +37,7 @@ vi.mock('@/stores/appStore', () => ({
 }));
 
 import { installUpdate, restartApp, matchGitHubAsset, extractChangelogForVersion, resolveUpdateCompletion, peekUpdateCompleteInfo,
-  stripReleaseDownloadSection, checkAndPrepareDownload,
+  stripReleaseDownloadSection, checkAndPrepareDownload, platformHasInstallableUpdate,
   getPendingUpdateInfo, savePendingUpdateInfo, clearPendingUpdateInfo,
   saveUpdateCompleteInfo, clearUpdateCompleteInfo, consumeUpdateCompleteInfo, getLastSeenAppVersion, setLastSeenAppVersion } from '@/services/updateService';
 const info = { previousVersion: '0.2.1', newVersion: '0.2.2', releaseNote: '', timestamp: 1 };
@@ -48,6 +48,18 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('runtime package selection', () => {
+  it('honors the G7 manifest when deciding whether Windows can install upstream packages', () => {
+    const original = storeState.projectInterface;
+    try {
+      storeState.projectInterface = JSON.parse(readFileSync(new URL('../../interface.json', import.meta.url), 'utf8'));
+      expect(platformHasInstallableUpdate('windows')).toBe(false);
+      storeState.projectInterface = { auto_update_ui: true };
+      expect(platformHasInstallableUpdate('windows')).toBe(true);
+    } finally {
+      storeState.projectInterface = original;
+    }
+  });
+
   it.each([0, 100])('prefers the runtime archive even when setup comes first and size=%s', async size => {
     const asset = (name: string, bytes = size) => ({ name, size: bytes, browser_download_url: 'https://example.invalid/' + name });
     const assets = [asset('MaaPetit-v0.2.2-win-x86_64-setup.exe', size * 2), asset('MaaPetit-v0.2.2-source.zip'),

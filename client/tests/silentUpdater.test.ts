@@ -871,6 +871,13 @@ describe('persistent installation recovery state', () => {
     }
   });
 
+  it('does not install a cached upstream package when client updates are disabled', async () => {
+    fixture.state.projectInterface.auto_update_ui = false;
+    expect(await tryAutoInstallUpdate()).toBe(false);
+    expect(fixture.install).not.toHaveBeenCalled();
+    expect(fixture.restart).not.toHaveBeenCalled();
+  });
+
   it('always checks and downloads regardless of legacy autoUpdate=false config', async () => {
     vi.stubEnv('DEV', false);
     const result = {
